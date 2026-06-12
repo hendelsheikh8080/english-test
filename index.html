@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>English Grammar Quiz Pro</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+body{
+font-family:Arial,sans-serif;
+background:linear-gradient(135deg,#0f172a,#1e293b);
+color:white;
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+padding:20px;
+}
+
+.container{
+width:100%;
+max-width:950px;
+background:#1e293b;
+border-radius:25px;
+padding:25px;
+box-shadow:0 0 35px rgba(0,0,0,.4);
+}
+
+h1{
+text-align:center;
+margin-bottom:20px;
+font-size:40px;
+}
+
+#start{
+text-align:center;
+}
+
+.level-card{
+background:#334155;
+padding:20px;
+margin:15px 0;
+border-radius:18px;
+cursor:pointer;
+transition:.3s;
+font-size:24px;
+font-weight:bold;
+}
+
+.level-card:hover{
+transform:scale(1.03);
+background:#475569;
+}
+
+.progress{
+height:15px;
+background:#334155;
+border-radius:50px;
+overflow:hidden;
+margin-bottom:15px;
+}
+
+.progress-bar{
+height:100%;
+width:0%;
+background:#22c55e;
+transition:.4s;
+}
+
+.timer{
+height:12px;
+background:#334155;
+border-radius:50px;
+overflow:hidden;
+margin-bottom:25px;
+}
+
+.timer-bar{
+height:100%;
+width:100%;
+background:#f59e0b;
+transition:1s linear;
+}
+
+#question{
+font-size:42px;
+line-height:1.6;
+margin:25px 0;
+font-weight:bold;
+}
+
+.option{
+display:block;
+background:#334155;
+padding:18px;
+margin:12px 0;
+border-radius:15px;
+cursor:pointer;
+font-size:22px;
+transition:.3s;
+}
+
+.option:hover{
+background:#475569;
+}
+
+.option input{
+margin-right:10px;
+transform:scale(1.5);
+}
+
+.correct{
+background:#16a34a !important;
+}
+
+.wrong{
+background:#dc2626 !important;
+}
+
+#quiz{
+display:none;
+}
+
+#result{
+display:none;
+}
+
+.review{
+background:#334155;
+padding:15px;
+margin:12px 0;
+border-radius:12px;
+text-align:left;
+}
+
+.score-box{
+background:#334155;
+padding:20px;
+border-radius:15px;
+margin:20px 0;
+text-align:center;
+}
+
+.try-btn{
+background:#2563eb;
+color:white;
+padding:14px 22px;
+border:none;
+border-radius:12px;
+font-size:18px;
+cursor:pointer;
+}
+
+@media(max-width:768px){
+
+#question{
+font-size:32px;
+}
+
+.option{
+font-size:20px;
+}
+
+h1{
+font-size:30px;
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🎓 English Grammar Quiz Pro</h1>
+
+<div id="start">
+
+<h2>Select Your Level</h2>
+
+<br>
+
+<div class="level-card"
+onclick="startQuiz('easy')">
+🟢 Easy Level
+</div>
+
+<div class="level-card"
+onclick="startQuiz('medium')">
+🟡 Medium Level
+</div>
+
+<div class="level-card"
+onclick="startQuiz('hard')">
+🔴 Hard Level
+</div>
+
+</div>
+
+<div id="quiz">
+
+<div class="progress">
+<div class="progress-bar"
+id="progressBar"></div>
+</div>
+
+<div class="timer">
+<div class="timer-bar"
+id="timerBar"></div>
+</div>
+
+<div id="question"></div>
+
+<div id="options"></div>
+
+</div>
+
+<div id="result"></div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+<script>
+
+const easyQuestions = [];
+const mediumQuestions = [];
+const hardQuestions = [];
+
+let current = 0;
+let score = 0;
+let timer;
+let timeLeft = 20;
+let currentQuestions = [];
+let wrongAnswers = [];
+function startQuiz(level){
+
+current = 0;
+score = 0;
+wrongAnswers = [];
+
+if(level==="easy"){
+currentQuestions = easyQuestions;
+}
+else if(level==="medium"){
+currentQuestions = mediumQuestions;
+}
+else{
+currentQuestions = hardQuestions;
+}
+
+document.getElementById("start").style.display="none";
+document.getElementById("quiz").style.display="block";
+
+loadQuestion();
+
+}
+
+function startTimer(){
+
+clearInterval(timer);
+
+timeLeft = 20;
+
+document.getElementById("timerBar").style.width="100%";
+
+timer = setInterval(()=>{
+
+timeLeft--;
+
+document.getElementById("timerBar").style.width=
+(timeLeft/20)*100+"%";
+
+if(timeLeft<=0){
+
+clearInterval(timer);
+
+wrongAnswers.push({
+question:currentQuestions[current].q,
+yourAnswer:"No Answer",
+correctAnswer:currentQuestions[current].answer
+});
+
+setTimeout(()=>{
+nextQuestion();
+},500);
+
+}
+
+},1000);
+
+}
+
+function loadQuestion(){
+
+let q = currentQuestions[current];
+
+document.getElementById("progressBar").style.width=
+((current/currentQuestions.length)*100)+"%";
+
+document.getElementById("question").innerHTML=q.q;
+
+let html="";
+
+q.options.forEach(option=>{
+
+html+=`
+<label class="option">
+<input
+type="radio"
+name="answer"
+value="${option}"
+onclick="selectAnswer(this)"
+>
+${option}
+</label>
+`;
+
+});
+
+document.getElementById("options").innerHTML=html;
+
+startTimer();
+
+}
+
+function playClap(){
+
+let audio = new Audio(
+"https://www.soundjay.com/human/applause-8.mp3"
+);
+
+audio.volume = 0.4;
+
+audio.play();
+
+}
+
+function selectAnswer(element){
+
+clearInterval(timer);
+
+let answer = element.value;
+
+let correct =
+currentQuestions[current].answer;
+
+let allOptions =
+document.querySelectorAll(".option");
+
+allOptions.forEach(opt=>{
+
+opt.style.pointerEvents="none";
+
+let radio =
+opt.querySelector("input");
+
+if(radio.value===correct){
+opt.classList.add("correct");
+}
+
+});
+
+if(answer===correct){
+
+score++;
+
+playClap();
+
+confetti({
+particleCount:350,
+spread:360,
+startVelocity:60,
+ticks:300,
+origin:{y:.6}
+});
+
+}
+else{
+
+allOptions.forEach(opt=>{
+
+let radio =
+opt.querySelector("input");
+
+if(radio.checked){
+opt.classList.add("wrong");
+}
+
+});
+
+wrongAnswers.push({
+question:
+currentQuestions[current].q,
+yourAnswer:answer,
+correctAnswer:correct
+});
+
+}
+
+setTimeout(()=>{
+nextQuestion();
+},1500);
+
+}
+
+function nextQuestion(){
+
+current++;
+
+if(current < currentQuestions.length){
+
+loadQuestion();
+
+}
+else{
+
+showResult();
+
+}
+
+}
+
+function showResult(){
+
+document.getElementById("quiz").style.display="none";
+
+document.getElementById("result").style.display="block";
+
+let percentage =
+Math.round(
+(score/currentQuestions.length)*100
+);
+
+let medal="";
+
+if(percentage>=90){
+medal="🏆 MASTER";
+}
+else if(percentage>=75){
+medal="🥇 EXCELLENT";
+}
+else if(percentage>=60){
+medal="🥈 GOOD";
+}
+else{
+medal="🥉 KEEP PRACTICING";
+}
+
+let html=`
+
+<div class="score-box">
+
+<h1>🎉 Quiz Finished 🎉</h1>
+
+<h2>${score} / ${currentQuestions.length}</h2>
+
+<h1>${percentage}%</h1>
+
+<h2>${medal}</h2>
+
+</div>
+
+`;
+
+if(wrongAnswers.length){
+
+html+=`
+
+<h2>
+📚 Review Your Mistakes
+</h2>
+
+`;
+
+wrongAnswers.forEach(item=>{
+
+html+=`
+
+<div class="review">
+
+<p>
+<b>Question:</b>
+${item.question}
+</p>
+
+<br>
+
+<p style="color:#ef4444">
+<b>Your Answer:</b>
+${item.yourAnswer}
+</p>
+
+<br>
+
+<p style="color:#22c55e">
+<b>Correct Answer:</b>
+${item.correctAnswer}
+</p>
+
+</div>
+
+`;
+
+});
+
+}
+
+html+=`
+
+<br>
+
+<button
+class="try-btn"
+onclick="location.reload()"
+>
+🔄 Try Again
+</button>
+
+`;
+
+document.getElementById("result").innerHTML=html;
+
+}
+easyQuestions.push(
+
+{
+q:"I ___ never eaten sushi.",
+options:["have","has","had","am"],
+answer:"have"
+},
+
+{
+q:"She ___ already finished her homework.",
+options:["have","has","was","is"],
+answer:"has"
+},
+
+{
+q:"They ___ just arrived at school.",
+options:["have","has","had","was"],
+answer:"have"
+},
+
+{
+q:"He hasn't called me ___.",
+options:["already","ever","yet","never"],
+answer:"yet"
+},
+
+{
+q:"Have you ___ visited London?",
+options:["ever","never","already","yet"],
+answer:"ever"
+},
+
+{
+q:"I have ___ seen a lion in real life.",
+options:["never","ever","already","yet"],
+answer:"never"
+},
+
+{
+q:"She has ___ completed the task.",
+options:["just","yet","ever","never"],
+answer:"just"
+},
+
+{
+q:"Tom ___ to the supermarket yesterday.",
+options:["go","went","gone","going"],
+answer:"went"
+},
+
+{
+q:"We ___ football last weekend.",
+options:["play","plays","played","playing"],
+answer:"played"
+},
+
+{
+q:"She ___ her phone last night.",
+options:["lose","lost","loses","losing"],
+answer:"lost"
+},
+
+{
+q:"I have lived here ___ 2018.",
+options:["for","since","at","from"],
+answer:"since"
+},
+
+{
+q:"He has worked here ___ five years.",
+options:["since","for","at","from"],
+answer:"for"
+},
+
+{
+q:"Sarah is not here. She ___ to the bank.",
+options:["has gone","has been","went","goes"],
+answer:"has gone"
+},
+
+{
+q:"I ___ to Italy twice.",
+options:["have been","have gone","went","was"],
+answer:"have been"
+},
+
+{
+q:"My car is ___ than yours.",
+options:["fast","faster","fastest","more fast"],
+answer:"faster"
+},
+
+{
+q:"This bag is ___ than mine.",
+options:["heavy","heavier","heaviest","more heavy"],
+answer:"heavier"
+},
+
+{
+q:"Ali is the ___ student in class.",
+options:["good","better","best","well"],
+answer:"best"
+},
+
+{
+q:"This is the ___ movie I've ever seen.",
+options:["bad","worse","worst","good"],
+answer:"worst"
+},
+
+{
+q:"Today is ___ than yesterday.",
+options:["bad","worse","worst","good"],
+answer:"worse"
+},
+
+{
+q:"English is ___ than Math for me.",
+options:["easy","easier","easiest","more easy"],
+answer:"easier"
+},
+
+{
+q:"Mount Everest is the ___ mountain in the world.",
+options:["high","higher","highest","more high"],
+answer:"highest"
+},
+
+{
+q:"She is the ___ girl in the group.",
+options:["smart","smarter","smartest","more smart"],
+answer:"smartest"
+},
+
+{
+q:"This road is ___ than that road.",
+options:["far","farther","farthest","further"],
+answer:"farther"
+},
+
+{
+q:"This is the ___ point we've reached.",
+options:["far","farther","farthest","further"],
+answer:"farthest"
+},
+
+{
+q:"We need ___ information before deciding.",
+options:["far","farther","further","farthest"],
+answer:"further"
+},
+
+{
+q:"I have ___ finished my homework.",
+options:["already","yet","ever","never"],
+answer:"already"
+},
+
+{
+q:"Have they arrived ___?",
+options:["already","yet","ever","never"],
+answer:"yet"
+},
+
+{
+q:"My brother is ___ than me.",
+options:["tall","taller","tallest","more tall"],
+answer:"taller"
+},
+
+{
+q:"This is the ___ restaurant in town.",
+options:["good","better","best","well"],
+answer:"best"
+},
+
+{
+q:"She has ___ eaten breakfast.",
+options:["just","yet","ever","never"],
+answer:"just"
+}
+
+);
+mediumQuestions.push(
+
+{
+q:"I ______ in this city since 2015.",
+options:["live","lived","have lived","living"],
+answer:"have lived"
+},
+
+{
+q:"She ______ already submitted the report.",
+options:["have","has","had","is"],
+answer:"has"
+},
+
+{
+q:"Have you ever ______ a horse?",
+options:["ride","rode","ridden","riding"],
+answer:"ridden"
+},
+
+{
+q:"I ______ my keys yesterday.",
+options:["lose","lost","have lost","losing"],
+answer:"lost"
+},
+
+{
+q:"They have been friends ______ childhood.",
+options:["for","since","from","during"],
+answer:"since"
+},
+
+{
+q:"We have waited ______ two hours.",
+options:["since","for","from","during"],
+answer:"for"
+},
+
+{
+q:"He hasn't finished his project ______.",
+options:["already","just","yet","ever"],
+answer:"yet"
+},
+
+{
+q:"Have you ______ tried Japanese food?",
+options:["already","yet","ever","never"],
+answer:"ever"
+},
+
+{
+q:"I have ______ heard such nonsense.",
+options:["ever","already","never","yet"],
+answer:"never"
+},
+
+{
+q:"She has ______ arrived.",
+options:["yet","ever","just","never"],
+answer:"just"
+},
+
+{
+q:"John isn't home. He ______ to the gym.",
+options:["has gone","has been","went","goes"],
+answer:"has gone"
+},
+
+{
+q:"I ______ to Germany three times.",
+options:["have gone","have been","went","was"],
+answer:"have been"
+},
+
+{
+q:"This exercise is ______ than the previous one.",
+options:["difficult","more difficult","most difficult","difficulter"],
+answer:"more difficult"
+},
+
+{
+q:"That was the ______ match of the season.",
+options:["exciting","more exciting","most exciting","excitingest"],
+answer:"most exciting"
+},
+
+{
+q:"My sister is ______ than my brother.",
+options:["young","younger","youngest","more young"],
+answer:"younger"
+},
+
+{
+q:"This is the ______ building in the city.",
+options:["tall","taller","tallest","more tall"],
+answer:"tallest"
+},
+
+{
+q:"Your answer is ______ than mine.",
+options:["good","better","best","well"],
+answer:"better"
+},
+
+{
+q:"This is the ______ result possible.",
+options:["good","better","best","well"],
+answer:"best"
+},
+
+{
+q:"The weather became much ______.",
+options:["bad","worse","worst","badly"],
+answer:"worse"
+},
+
+{
+q:"That was the ______ day of my life.",
+options:["bad","worse","worst","badly"],
+answer:"worst"
+},
+
+{
+q:"My house is ______ from school than yours.",
+options:["far","farther","farthest","furthermost"],
+answer:"farther"
+},
+
+{
+q:"This is the ______ distance we have traveled.",
+options:["far","farther","farthest","further"],
+answer:"farthest"
+},
+
+{
+q:"We need ______ details before making a decision.",
+options:["far","farther","further","farthest"],
+answer:"further"
+},
+
+{
+q:"I have ______ completed all my work.",
+options:["already","yet","ever","never"],
+answer:"already"
+},
+
+{
+q:"Have they finished the project ______?",
+options:["already","ever","yet","never"],
+answer:"yet"
+},
+
+{
+q:"The Nile is one of the ______ rivers in the world.",
+options:["long","longer","longest","more long"],
+answer:"longest"
+},
+
+{
+q:"This road is ______ than the old road.",
+options:["safe","safer","safest","more safer"],
+answer:"safer"
+},
+
+{
+q:"She speaks English ______ than her brother.",
+options:["well","better","best","good"],
+answer:"better"
+},
+
+{
+q:"Yesterday we ______ a great movie.",
+options:["see","saw","seen","seeing"],
+answer:"saw"
+},
+
+{
+q:"I ______ never visited Canada.",
+options:["have","has","had","am"],
+answer:"have"
+}
+
+);
+hardQuestions.push(
+
+{
+q:"By next year, she ______ here for ten years.",
+options:["will work","will have worked","works","worked"],
+answer:"will have worked"
+},
+
+{
+q:"I ______ never ______ such a difficult exam before.",
+options:["have / seen","has / seen","had / saw","was / seeing"],
+answer:"have / seen"
+},
+
+{
+q:"When we arrived, they ______ for over two hours.",
+options:["had been waiting","have waited","waited","have been waiting"],
+answer:"had been waiting"
+},
+
+{
+q:"This is the ______ explanation I have ever heard.",
+options:["clear","clearer","clearest","more clear"],
+answer:"clearest"
+},
+
+{
+q:"No other student is ______ than Sarah.",
+options:["good","better","best","well"],
+answer:"better"
+},
+
+{
+q:"That was the ______ decision the company could make.",
+options:["bad","worse","worst","badly"],
+answer:"worst"
+},
+
+{
+q:"The weather today is ______ than yesterday.",
+options:["good","better","best","well"],
+answer:"better"
+},
+
+{
+q:"She has ______ completed all the assignments.",
+options:["already","yet","ever","never"],
+answer:"already"
+},
+
+{
+q:"Have you ______ wondered why stars shine?",
+options:["ever","never","already","yet"],
+answer:"ever"
+},
+
+{
+q:"I have ______ forgotten what you did for me.",
+options:["never","ever","already","yet"],
+answer:"never"
+},
+
+{
+q:"The scientist has ______ discovered a new treatment.",
+options:["just","yet","ever","never"],
+answer:"just"
+},
+
+{
+q:"My parents ______ to Dubai and will return next week.",
+options:["have gone","have been","went","go"],
+answer:"have gone"
+},
+
+{
+q:"I ______ to Dubai several times.",
+options:["have gone","have been","had gone","am"],
+answer:"have been"
+},
+
+{
+q:"This problem is ______ than we expected.",
+options:["difficult","more difficult","most difficult","difficulter"],
+answer:"more difficult"
+},
+
+{
+q:"This is the ______ tower in the country.",
+options:["high","higher","highest","more high"],
+answer:"highest"
+},
+
+{
+q:"Your essay is ______ than mine.",
+options:["good","better","best","well"],
+answer:"better"
+},
+
+{
+q:"She gave the ______ speech of the evening.",
+options:["good","better","best","well"],
+answer:"best"
+},
+
+{
+q:"Things are becoming ______ every year.",
+options:["bad","worse","worst","badly"],
+answer:"worse"
+},
+
+{
+q:"That was the ______ storm in decades.",
+options:["bad","worse","worst","badly"],
+answer:"worst"
+},
+
+{
+q:"The airport is much ______ than I expected.",
+options:["far","farther","farthest","further"],
+answer:"farther"
+},
+
+{
+q:"This is the ______ point reached during the trip.",
+options:["far","farther","farthest","further"],
+answer:"farthest"
+},
+
+{
+q:"Before proceeding, we need ______ proof.",
+options:["far","farther","further","farthest"],
+answer:"further"
+},
+
+{
+q:"The project turned out to be ______ than expected.",
+options:["challenging","more challenging","most challenging","challenginger"],
+answer:"more challenging"
+},
+
+{
+q:"It was the ______ performance of her career.",
+options:["impressive","more impressive","most impressive","impressiver"],
+answer:"most impressive"
+},
+
+{
+q:"Nobody works ______ than Ahmed in this team.",
+options:["hard","harder","hardest","more harder"],
+answer:"harder"
+},
+
+{
+q:"This is the ______ solution available.",
+options:["effective","more effective","most effective","effectivest"],
+answer:"most effective"
+},
+
+{
+q:"The movie was ______ than the novel.",
+options:["interesting","more interesting","most interesting","interestinger"],
+answer:"more interesting"
+},
+
+{
+q:"She is the ______ employee in the department.",
+options:["valuable","more valuable","most valuable","valuablest"],
+answer:"most valuable"
+},
+
+{
+q:"By the time we arrived, the meeting ______.",
+options:["has started","had started","started","starts"],
+answer:"had started"
+},
+
+{
+q:"I ______ here since I was a child.",
+options:["have lived","lived","am living","had lived"],
+answer:"have lived"
+}
+
+);
+</script>
+
+</body>
+</html>
